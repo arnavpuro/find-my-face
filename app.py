@@ -20,6 +20,9 @@ from fastapi import FastAPI, File, UploadFile, Form
 from fastapi.responses import HTMLResponse, JSONResponse
 
 INDEX_PATH = os.environ.get("INDEX_PATH", "index.pkl")
+# Optional: URL to download index.pkl from at startup when it isn't on disk
+# (keeps face data out of the public repo/image).
+INDEX_URL = os.environ.get("INDEX_URL")
 MATCH_THRESHOLD_DEFAULT = float(os.environ.get("MATCH_THRESHOLD", "0.55"))
 
 app = FastAPI(title="Find My Photos")
@@ -30,6 +33,15 @@ _flat_meta = None       # list of dicts, one per encoding
 
 def load_index():
     global _flat_encodings, _flat_meta
+    if not os.path.exists(INDEX_PATH) and INDEX_URL:
+        import urllib.request
+        print(f"Downloading index from INDEX_URL to {INDEX_PATH} ...")
+        urllib.request.urlretrieve(INDEX_URL, INDEX_PATH)
+    if not os.path.exists(INDEX_PATH):
+        print(f"WARNING: {INDEX_PATH} not found and INDEX_URL not set; starting with an empty index.")
+        _flat_encodings = np.zeros((0, 128))
+        _flat_meta = []
+        return
     with open(INDEX_PATH, "rb") as fh:
         index = pickle.load(fh)
 

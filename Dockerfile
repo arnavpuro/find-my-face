@@ -12,7 +12,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app.py .
-COPY index.pkl .
+# index.pkl is not baked in: mount it at /app/index.pkl or set INDEX_URL.
 
 ENV PORT=8000
 EXPOSE 8000
