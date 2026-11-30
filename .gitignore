@@ -1,0 +1,12 @@
+# Generated data (photos, face index, manifest)
+photos/
+index.pkl
+manifest.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.DS_Store
